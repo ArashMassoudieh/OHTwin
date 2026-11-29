@@ -1480,16 +1480,50 @@ void AssimViewer::updateComparisonPanels()
         p.chart->setTitle(title + (obs && !isCalibrated
             ? QStringLiteral(" — diagnostic (not used in calibration)") : QString()));
 
+        // Compare only the common fitted period when both curves exist.
+        // Observation-only diagnostics retain their full available history.
+        CsvSeries clippedObs, clippedMod;
+        if (obs && mod && !obs->points.isEmpty() && !mod->points.isEmpty()) {
+            const qint64 lo = std::max(obs->xMin, mod->xMin);
+            const qint64 hi = std::min(obs->xMax, mod->xMax);
+            auto clip = [lo, hi](const CsvSeries &src) {
+                CsvSeries dst = src;
+                dst.points.clear();
+                dst.xMin = lo; dst.xMax = hi;
+                dst.yMin = std::numeric_limits<double>::max();
+                dst.yMax = -std::numeric_limits<double>::max();
+                for (const auto &pt : src.points) {
+                    if (pt.x() < lo || pt.x() > hi) continue;
+                    dst.points.push_back(pt);
+                    dst.yMin = std::min(dst.yMin, pt.y());
+                    dst.yMax = std::max(dst.yMax, pt.y());
+                }
+                return dst;
+            };
+            clippedObs = clip(*obs); clippedMod = clip(*mod);
+            obs = &clippedObs; mod = &clippedMod;
+        }
+        const bool showObs = obs && !obs->points.isEmpty();
+        const bool showMod = mod && !mod->points.isEmpty();
         if (obs) p.observedSer->replace(obs->points);
         else                     p.observedSer->clear();
-        p.observedSer->setVisible(obs != nullptr);
+        p.observedSer->setVisible(showObs);
         // Hide the legend marker for the scatter when we're not drawing it,
         // so the legend doesn't show a stray "Observed" entry.
         const auto markers = p.chart->legend()->markers(p.observedSer);
-        for (auto *m : markers) m->setVisible(obs != nullptr);
+        for (auto *m : markers) m->setVisible(showObs);
 
         if (mod) p.modeledSer->replace(mod->points);
         else     p.modeledSer->clear();
+        p.modeledSer->setVisible(showMod);
+        for (auto *marker : p.chart->legend()->markers(p.modeledSer))
+            marker->setVisible(showMod);
+        const auto band = m_lastBands.constFind(p.name);
+        const bool showBand = showMod && band != m_lastBands.constEnd()
+            && !band->lo.isEmpty() && !band->hi.isEmpty();
+        p.ciBand->setVisible(showBand);
+        for (auto *marker : p.chart->legend()->markers(p.ciBand))
+            marker->setVisible(showBand);
 
         // Joint X / Y ranges across whichever sides are present and visible.
         double yMin =  std::numeric_limits<double>::max();
@@ -1547,4 +1581,5 @@ void AssimViewer::onRealizationsLoaded(const QHash<QString, RealizationBand> &ba
             p.ciBand->setVisible(false);
         }
     }
+    if (m_haveObserved && m_haveModeled) updateComparisonPanels();
 }
