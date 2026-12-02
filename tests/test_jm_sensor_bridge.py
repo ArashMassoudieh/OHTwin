@@ -63,6 +63,21 @@ class BridgeRoutingTest(unittest.TestCase):
         self.assertEqual(caught.exception.code, 404)
 
 
+class PondingSourceTest(unittest.TestCase):
+    def test_pressure_depth_units_and_single_ponding_observation(self):
+        sensors = bridge.field_sensors("pressure")
+        self.assertAlmostEqual(sensors["staging_pressure_loop_current"]["convert"](10), .254)
+        self.assertEqual(sum(s["observation_name"] == "Pond 1 water depth" for s in sensors.values()), 1)
+        self.assertIn("cross-check", sensors["staging_maxbotix_depth"]["observation_name"])
+        self.assertEqual(sensors["staging_pressure_loop_current_raw"]["observation_name"], "Pressure current diagnostic")
+
+    def test_default_preserves_existing_source(self):
+        self.assertEqual(bridge.field_sensors()["staging_maxbotix_depth"]["observation_name"], "Pond 1 water depth")
+        self.assertNotIn("staging_pressure_loop_current", bridge.field_sensors())
+        with self.assertRaises(ValueError):
+            bridge.field_sensors("both")
+
+
 class ShallowObservationTest(unittest.TestCase):
     def series(self, a0=.92, a2=1.32):
         t=46000.
