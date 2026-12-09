@@ -49,7 +49,7 @@ for idx,s in enumerate(ids):
   if t<cut:continue
   rain=float(z['precipitation'] or 0);et=float(z['et0_fao_evapotranspiration'] or 0)
   # response parameters fitted to the twin's own forward model (hourly, Nov 10-Dec 16 2026) -- see provenance
-  if idx in (2,3,4):state=max(0,min(100,state+rain*3.0-et*2.0+(base-state)*.06))
+  if idx in (2,3,4):state=max(0,min(100,state+rain*8.0-et*8.0+(base-state)*.06))
   elif idx==0:state=max(0,state*.4+.5*math.sqrt(max(rain,0)))
   elif idx==1:state=max(0,state*.3+.07*max(0,rain-5))
   else:state=max(0,(state-base)*.45+base+rain*.025)

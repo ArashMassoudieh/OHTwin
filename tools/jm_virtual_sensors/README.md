@@ -35,11 +35,11 @@ diagnostic are the other two assimilated observations.
 3. **Response tuned to the model.** The original rain response made storm ponding about 7× the
    model's. Coefficients were fitted (hourly, Nov 10–Dec 16) to the twin's forward model:
    ponding `h = 0.3·h + 0.07·max(0, rain − 5 mm/h)` (NSE 0.77); weir head `h = 0.4·h + 0.5·√rain`
-   (flow NSE 0.56); moisture `+3.0·rain − 2.0·ET + 0.06·(base − m)` (NSE 0.3 on the A0/A2 mean).
+   (flow NSE 0.56); moisture `+8.0·rain − 8.0·ET + 0.06·(base − m)` (NSE 0.54 for the fit, 0.59 for the generated A0/A2 mean).
    Run `python3 fit_generator_response.py <selected_output.csv>` to reproduce.
 
-Backups on the landing server: `jm-temporary-test-view/backups/build.py.before-20261209-fixes`
-(original) and `build.py.v1-zero-baselines-20261209` (fixes 1–2 only).
+Backups on the landing server (`jm-temporary-test-view/backups/`): `build.py.before-20261209-fixes` (original),
+`build.py.v1-zero-baselines-20261209` (fixes 1–2 only) and `build.py.v2-fitted-20261209` (fitted ponding/head, first moisture fit).
 
 ## What this can and can't tell you
 
@@ -48,6 +48,12 @@ Because the response is fitted to the model itself, a good match here validates 
 for **sensitivity experiments** that inform sensors and the real twin, e.g. add a known zero offset to
 the ponding or head series, add noise or dropouts, or make a sensor lag, then see how calibration and
 the twin respond. Findings from those runs are what carry over to the real sensors.
+
+## Sensor sensitivity study
+
+`sensor_sensitivity.py` damages the virtual sensors in known ways (offset, scale, noise, lag, dropout, resolution,
+spikes) and measures how much a refit drifts. Findings are in `RESULTS_sensor_sensitivity.md`: the soil-surface zero,
+timestamp alignment and the weir head zero matter most; noise and dropouts matter least.
 
 ## Known limits
 

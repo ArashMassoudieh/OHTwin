@@ -86,7 +86,8 @@ def main():
             s = max(0, min(100, s + kr * rain[i] - ke * et[i] + (b - s) * rel)); x[i] = s
         return x
     bestm = max(((*nse_corr(sim_m(kr, ke, rel, 67), moist, okm), kr, ke, rel)
-                 for kr in (0.2, 0.45, 0.8, 1.5, 3) for ke in (0.1, 0.25, 0.5, 1, 2) for rel in (0.002, 0.01, 0.03, 0.06)))
+                 for kr in (0.2, 0.45, 0.8, 1.5, 3, 5, 8, 12) for ke in (0.1, 0.25, 0.5, 1, 2, 4, 8)
+                 for rel in (0.002, 0.01, 0.03, 0.06, 0.12, 0.25)))
     print("moisture (base 67, mean of A0/A2): NSE %.2f corr %.2f  kr=%.2f ke=%.2f rel=%.3f   -> build.py idx 2-4" % bestm)
 
 if __name__ == "__main__":
