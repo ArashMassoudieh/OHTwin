@@ -38,8 +38,19 @@ diagnostic are the other two assimilated observations.
    (flow NSE 0.56); moisture `+8.0·rain − 8.0·ET + 0.06·(base − m)` (NSE 0.54 for the fit, 0.59 for the generated A0/A2 mean).
    Run `python3 fit_generator_response.py <selected_output.csv>` to reproduce.
 
+4. **Timestamps.** Values were stamped at the start of the hour they respond to, which put them about 45 minutes
+   earlier than the model's own output (it saves at :45). Against the model's actual output times, ponding skill was
+   0.25 stamped at the hour start but 0.78 to 0.86 stamped at the hour end. Values are now stamped at the end of the hour
+   (the accumulation is complete then), and the ponding response was refit: `h = 0.1·max(0, rain − 5 mm/h)` (NSE 0.86); the
+   weir head became `h = 0.3·h + 0.5·√rain` (flow NSE 0.52, event correlations 0.76–0.90 on the three big storms). A linear
+   (p = 1) flow response fit worse, so the square-root form stays.
+5. **Hourly feed.** `server.py` used to expand every generated series to one value per minute, which gave ponding and flow
+   about 10,080 points a week against 672 for moisture. Ponding, head and flow are now hourly (the twin's save interval);
+   only the moisture voltages stay at minute resolution, because the bridge needs at least 5 samples per 15-minute bin.
+
 Backups on the landing server (`jm-temporary-test-view/backups/`): `build.py.before-20261209-fixes` (original),
-`build.py.v1-zero-baselines-20261209` (fixes 1–2 only) and `build.py.v2-fitted-20261209` (fitted ponding/head, first moisture fit).
+`build.py.v1-zero-baselines-20261209` (fixes 1–2 only) and `build.py.v2-fitted-20261209` (fitted ponding/head, first moisture fit), `build.py.v3-moisture-refit-20261209`, and
+`server.py.before-hourly-20261209`.
 
 ## What this can and can't tell you
 

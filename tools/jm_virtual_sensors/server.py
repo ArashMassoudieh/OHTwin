@@ -4,6 +4,9 @@ ROOT=pathlib.Path(__file__).parent;DATA=json.loads((ROOT/'data.json').read_text(
 expanded_objects=set()
 for key,series in list(SERIES.items()):
  if key in RAW or id(series) in expanded_objects:continue
+ # Only moisture needs minute-resolution rows (the bridge medians >=5 voltages per 15 min).
+ # Ponding, head and flow stay hourly, matching the twin's 1 h save interval, so they are not over-weighted.
+ if key not in ('staging_moisture_sensor','staging_moisture_a1','staging_moisture_a2'):continue
  expanded_objects.add(id(series))
  points=series['projection']; expanded=[]
  for i,(t,value) in enumerate(points):
