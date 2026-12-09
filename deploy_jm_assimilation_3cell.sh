@@ -63,6 +63,10 @@ BRIDGE_PAGE="JM_sensor_bridge_3cell"        # proxy-only path, not a viewer
 BRIDGE_API="http://54.213.147.59:5000"
 BRIDGE_PROJECT="John-McCormack"
 BRIDGE_WINDOW_DAYS=14
+# 2026-12-09: MaxBotix moved to the perforated pipe and the pressure transducer to the
+# inspection well, so ponding comes from the PT. Uses the PROVISIONAL lab-derived
+# calibration (0-2.7 in span) by user instruction until a real field calibration exists.
+BRIDGE_PONDING_SOURCE="pressure"
 EC2_BRIDGE_ROOT="/home/ubuntu/jm_sensor_bridge_3cell"
 
 QT_VER="${QT_VER:-6.9.0}"
@@ -232,7 +236,7 @@ After=network.target
 Type=simple
 User=ubuntu
 WorkingDirectory=${EC2_BRIDGE_ROOT}
-ExecStart=/usr/bin/python3 ${EC2_BRIDGE_ROOT}/sensor_bridge.py --port ${BRIDGE_PORT} --api ${BRIDGE_API} --project ${BRIDGE_PROJECT} --window-days ${BRIDGE_WINDOW_DAYS}
+ExecStart=/usr/bin/python3 ${EC2_BRIDGE_ROOT}/sensor_bridge.py --port ${BRIDGE_PORT} --api ${BRIDGE_API} --project ${BRIDGE_PROJECT} --window-days ${BRIDGE_WINDOW_DAYS} --ponding-source ${BRIDGE_PONDING_SOURCE}
 Restart=on-failure
 RestartSec=10
 StandardOutput=journal

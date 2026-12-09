@@ -126,6 +126,24 @@ not just here:
   carry no assimilation pressure. Estimating them from the one
   instrumented cell is future work.
 
+### 2026-12-09 update: sensors relocated, bridge now in pressure mode
+
+The MaxBotix was physically moved to the perforated pipe and the pressure
+transducer (PT) put in the inspection well. On the live server the bridge
+(`jm-sensor-bridge-3cell`) now runs with `--ponding-source pressure`: "Pond 1
+water depth" comes from `staging_pressure_loop_current`, and the MaxBotix is
+kept only as "Pond 1 water depth — MaxBotix cross-check" (not assimilated).
+The deploy script passes the same flag, so a redeploy keeps it. Old copies on
+the server: `sensor_bridge.py.before-20261209`, `jm-sensor-bridge-3cell.service.before-20261209`.
+
+Caveats: the PT depth still uses the borrowed lab calibration (0-2.7 in span),
+so it is provisional and not meaningful across the well's range until a
+multi-point field calibration exists; the depth datum is also unreconciled with
+the model's pond depth. As of this note the field Pi was offline (site internet
+problem), so no live data was flowing. The server's `JM_assimilation_3cell`
+instance has been stopped since 2026-11-24 21:20 UTC (not by this change);
+`JM_assimilation_test` has been running since 2026-12-09 06:20 UTC.
+
 ## Isolation from live services
 
 Three deploy scripts — `deploy_jm_3cell.sh`, `deploy_jm_truth_3cell.sh`,
