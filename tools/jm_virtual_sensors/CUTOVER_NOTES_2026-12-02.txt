@@ -1,0 +1,36 @@
+JM virtual sensor roles — December 2, 2026
+
+Temporary server-only implementation; not committed to either repository.
+
+Dashboard http://54.213.147.59/SensorDashboard.html
+Real-only dashboard http://54.213.147.59/live/SensorDashboard.html
+Twin https://openhydrotwin.com/JM_Bioretention_assimilation_3cell/latest/OHTwinViewer.html
+
+Roles:
+Pressure: virtual_pressure_ponding_depth -> Pond 1 water depth (inches in dashboard, metres in twin).
+MaxBotix: virtual_mb_surface_ponding_depth -> Pond 1 water depth — MaxBotix cross-check (inches in dashboard, metres in twin).
+USER CLARIFICATION: the shallow perforated pipe measures surface ponding above soil, not groundwater. Both instruments use the same soil-surface zero. Pressure alone is assimilated to avoid double counting.
+Moisture: A0/A1/A2 retained. Fixed A0/A2 shallow index is assimilated; A1 remains diagnostic.
+HC: weir head retained; flow calculated with recovered V-notch equation. Flow is an observation, not extra external runoff. Do not assimilate both dependent head and flow.
+Weather: actual Open-Meteo forecasts. Generator can reuse a cached actual forecast only while its horizon remains valid, retaining the fetch time and cache status.
+
+Virtual pressure reuses the prior generated ponding scenario, not the uncalibrated real pressure-depth channel. The earlier independent pipe/subsurface scenario was retired. MB now uses the SAME generated surface ponding scenario as pressure. These two perfect virtual streams validate routing, not independent sensor accuracy. There is no synthetic 4–20mA pressure stream because the real transducer range/calibration is not yet established.
+
+Real DynamoDB records, real API and /live dashboard unchanged. New virtual IDs return no rows from the real API. Generated rows carry source=generated_test_projection. Virtual feed health describes the implementation feed, never physical sensor health.
+
+Only temporary generator/proxy and observation bridge services were restarted. Neither simulation service was restarted. Next scheduled calibration uses the new pressure role; Fitness/Parameters continue to show previous completed results until a new fit completes. Calibration history and prior parameter estimates were preserved; role transition recorded in sensor_role_history.jsonl.
+
+Real cutover:
+1. Repair real sensor power/wiring; verify independent raw sensor recovery.
+2. Survey pressure diaphragm elevation and collect field pressure/depth calibration across intended range; retire borrowed glass calibration.
+3. Survey MB sensor-to-soil reference distance and ensure the shallow stilling well admits surface ponding. Zero both instruments to the same soil surface; MB cross-checks Pond 1 water depth.
+4. Validate weir head/crest reference and clean leaf obstruction.
+5. Check individual moisture raw readings and calibrations; shallow index is not calibrated volumetric water content.
+6. Explicitly switch test bridge/dashboard to real-only acquisition after validation. Preserve virtual history separately and record cutover time.
+7. Validate fresh real API uploads and compare model/observation units and timestamps.
+
+Remote implementation:
+54.213.147.59: /home/ubuntu/jm-temporary-test-view/{build.py,server.py,data.json}; dashboard /home/ubuntu/dashboard/config.json.
+52.42.223.42: /home/ubuntu/jm_sensor_bridge_test/sensor_bridge.py; deployment /home/ubuntu/jm_twin_3cell/deployments/JM_assimilation_test.
+Backups made under each temporary directory backups/virtual-roles-* and /home/ubuntu/jm_twin_3cell/backups/virtual-role-config-*.
+The existing restore-real.sh workflow remains the original return-to-real deployment route; review changed roles and calibration before running it.

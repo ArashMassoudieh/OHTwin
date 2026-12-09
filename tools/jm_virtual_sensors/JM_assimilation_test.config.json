@@ -1,0 +1,89 @@
+{
+  "deployment": {
+    "name": "JM_assimilation_test",
+    "model_file": "model/JM.ohq",
+    "viz_file": "viz_jm.json",
+    "port": 8197
+  },
+  "runtime": {
+    "weather_source": "openmeteo",
+    "latitude": 38.91088,
+    "longitude": -76.98569,
+    "interval": "1day",
+    "forecast_horizon": "7day",
+    "time_acceleration": 1,
+    "state_variables": [],
+    "keep_debug_outputs": false,
+    "advance_to_observations": true
+  },
+  "observations": {
+    "save_interval": "1hr",
+    "noise_sigma": {
+      "default": 0.0,
+      "Precipitation": 0.0,
+      "DA-01 runoff": 0.1,
+      "Gutter 3 depth": 0.02,
+      "Pond 1 water depth": 0.02,
+      "Pond 2 water depth": 0.02,
+      "Pond 3 water depth": 0.02,
+      "Soil 1 moisture": 0.05,
+      "Soil 2 moisture": 0.05,
+      "Soil 3 moisture": 0.05,
+      "Pond 1 infiltration": 0.1,
+      "Pond 2 infiltration": 0.1,
+      "Pond 3 infiltration": 0.1,
+      "Pond 1 overflow": 0.1,
+      "Pond 2 overflow": 0.1,
+      "Pond 3 overflow": 0.1,
+      "Underdrain outlet flow": 0.1,
+      "Groundwater recharge": 0.1,
+      "Catch basin depth": 0.02,
+      "Catch basin outlet flow": 0.1,
+      "Soil 1 evaporation": 0.0,
+      "Soil 2 evaporation": 0.0,
+      "Soil 3 evaporation": 0.0,
+      "Cell 1 shallow moisture index": 0.0
+    },
+    "noise_correlation_time": "6hr"
+  },
+  "assimilation": {
+    "_comment": "TEMPORARY TEST: outage gaps use generated weather-response inputs. Not validation against measurements. Real deployment is preserved separately.",
+    "truth_csv_url": "http://localhost:8199/outputs/selected_output.csv",
+    "calibration_observations": [
+      "Pond 1 water depth",
+      "Cell 1 shallow moisture index",
+      "Cell 1 inlet flow diagnostic"
+    ],
+    "truth_meta_url": "http://localhost:8199/outputs/selected_output_meta.json",
+    "poll_interval": "3day",
+    "calibration_output_dir": "outputs/calibration_test_view",
+    "_flow_selection_note": "Provisional Gutter 1-to-Pond 1 observed flow, m3/day; not added runoff. Head not independently fitted. Config saved only: running process not restarted or hot-reloaded.",
+    "_virtual_sensor_roles": {
+      "Pond 1 water depth": {
+        "source": "virtual_pressure_ponding_depth",
+        "instrument": "Pressure transducer",
+        "unit": "m above soil surface",
+        "assimilated": true
+      },
+      "Cell 1 shallow moisture index": {
+        "source": "fixed A0/A2 index",
+        "assimilated": true,
+        "status": "relative index, not calibrated VWC"
+      },
+      "Cell 1 inlet flow diagnostic": {
+        "source": "HC-derived V-notch weir flow",
+        "unit": "m3/day",
+        "assimilated": true,
+        "status": "flow observation only; head diagnostic; no added runoff load"
+      },
+      "Pond 1 water depth \u2014 MaxBotix cross-check": {
+        "source": "virtual_mb_surface_ponding_depth",
+        "instrument": "MaxBotix in shallow surface-ponding stilling well",
+        "unit": "m above soil surface",
+        "assimilated": false,
+        "role": "Redundant measurement of Pond 1 water depth; pressure alone assimilated to avoid double counting"
+      }
+    },
+    "_virtual_role_updated_utc": "2026-12-02T13:44:17.189986+00:00"
+  }
+}

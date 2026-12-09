@@ -1,0 +1,177 @@
+{
+  "_comment": "Temporary implementation view: independent virtual pressure/pipe channels; real API and /live dashboard unchanged.",
+  "api_url": "http://54.213.147.59/test-view-api",
+  "_projectComment": "Must match \"project\" in the Pi-side config.json. Sent as ?project=... on every API call so this dashboard only shows one project's sensors. Leave empty or omit to view legacy (pre-project) readings.",
+  "project": "John-McCormack",
+  "health_application_stale_seconds": 600,
+  "window_title": "AnacostiaIQ \u2014 John McCormack Field Dashboard",
+  "camera": {
+    "enabled": true,
+    "static_image": "field-site-overview.jpg",
+    "title": "Field Site View",
+    "caption": "John McCormack bioretention monitoring site"
+  },
+  "health_stations": [
+    {
+      "id": "jm_test_view",
+      "name": "Virtual implementation feed",
+      "visible": true
+    }
+  ],
+  "health_components": [
+    {
+      "id": "sensor_test_1",
+      "name": "Inflow weir \u00b7 HC"
+    },
+    {
+      "id": "sensor_test_2",
+      "name": "Surface ponding \u00b7 Pressure"
+    },
+    {
+      "id": "sensor_test_3",
+      "name": "Surface ponding \u00b7 MaxBotix"
+    },
+    {
+      "id": "sensor_test_4",
+      "name": "Soil moisture \u00b7 A0"
+    },
+    {
+      "id": "sensor_test_5",
+      "name": "Soil moisture \u00b7 A1"
+    },
+    {
+      "id": "sensor_test_6",
+      "name": "Soil moisture \u00b7 A2"
+    },
+    {
+      "id": "overall",
+      "name": "overall"
+    },
+    {
+      "id": "application",
+      "name": "application"
+    },
+    {
+      "id": "cloud",
+      "name": "cloud"
+    },
+    {
+      "id": "upload_queue",
+      "name": "upload_queue"
+    }
+  ],
+  "refresh_interval_sec": 30,
+  "auto_refresh": true,
+  "scrollable_charts": true,
+  "demo_fallback": false,
+  "_demoFallbackComment": "Generated implementation view is provided by test-view-api; every generated row retains source provenance.",
+  "default_range": {
+    "days_back": 1,
+    "days_ahead": 0
+  },
+  "_sensors_note": "Only the sensors listed here are shown, in this order. Use a plain string for defaults, or an object to override name/unit/colour/axis. Set visible:false to keep an entry on file but hide its chart. IMPORTANT: each id must match an id the Pi actually publishes (see the root config.json, and check GET /sensors on the API). A non-empty list here is treated as authoritative and suppresses sensor discovery entirely, so an id with no data behind it draws a permanently empty chart rather than being skipped.",
+  "sensors": [
+    {
+      "id": "staging_inflow_weir_head",
+      "name": "Inflow Weir Head",
+      "unit": "in",
+      "color": "#26c6da",
+      "area_color": "#2826c6da",
+      "floor_at_zero": true,
+      "_comment": "Calibrated head above inlet weir crest, restored 2026-11-18. Separate series avoids mixing earlier 48-inch placeholder readings."
+    },
+    {
+      "id": "virtual_pressure_ponding_depth",
+      "name": "Surface Ponding Depth \u00b7 Pressure",
+      "unit": "in",
+      "color": "#26a69a",
+      "area_color": "#2826a69a",
+      "floor_at_zero": false,
+      "_comment": "Generated surface ponding scenario, not real pressure measurements or validated field calibration."
+    },
+    {
+      "id": "virtual_mb_surface_ponding_depth",
+      "name": "Surface Ponding Depth \u00b7 MaxBotix",
+      "unit": "in",
+      "color": "#5c6bc0",
+      "area_color": "#285c6bc0",
+      "floor_at_zero": true,
+      "_comment": "Generated cross-check of the same ponding depth as pressure. Soil-surface zero; shallow stilling well. Not a groundwater measurement."
+    },
+    {
+      "id": "staging_moisture_sensor",
+      "name": "Soil Moisture 1 \u00b7 A0",
+      "unit": "%",
+      "color": "#8d6e63",
+      "area_color": "#288d6e63",
+      "floor_at_zero": true,
+      "_comment": "Replacement Pi acquisition ID. Field reference distances and moisture calibration remain provisional."
+    },
+    {
+      "id": "staging_moisture_a1",
+      "name": "Soil Moisture 2 \u00b7 A1",
+      "unit": "%",
+      "color": "#66bb6a",
+      "area_color": "#2866bb6a",
+      "floor_at_zero": true,
+      "_comment": "Replacement Pi acquisition ID. Field reference distances and moisture calibration remain provisional."
+    },
+    {
+      "id": "staging_moisture_a2",
+      "name": "Soil Moisture 3 \u00b7 A2",
+      "unit": "%",
+      "color": "#ffa726",
+      "area_color": "#28ffa726",
+      "floor_at_zero": true,
+      "_comment": "Replacement Pi acquisition ID. Field reference distances and moisture calibration remain provisional."
+    },
+    {
+      "id": "staging_pressure_loop_current_raw",
+      "name": "Pressure Loop Current",
+      "unit": "mA",
+      "color": "#7e57c2",
+      "area_color": "#287e57c2",
+      "floor_at_zero": true,
+      "visible": false,
+      "_comment": "Measured loop current. Field pressure-to-depth calibration remains provisional."
+    },
+    {
+      "_comment": "Sean calibration restored 2026-11-18; values below original 0.001 cfs measurement threshold withheld.",
+      "id": "staging_inflow_flow_rate",
+      "name": "Inflow Flow Rate",
+      "unit": "L/s",
+      "color": "#29b6f6",
+      "area_color": "#2829b6f6",
+      "floor_at_zero": true,
+      "visible": true
+    },
+    {
+      "id": "temperature",
+      "name": "Temperature",
+      "unit": "\u00b0C",
+      "color": "#ef5350",
+      "area_color": "#40ef5350",
+      "floor_at_zero": false
+    },
+    {
+      "id": "precip_amount",
+      "name": "Precipitation Amount",
+      "unit": "mm",
+      "color": "#42a5f5",
+      "area_color": "#2d42a5f5",
+      "floor_at_zero": true
+    },
+    {
+      "id": "precip_prob",
+      "name": "Precipitation Probability",
+      "unit": "%",
+      "color": "#ab47bc",
+      "area_color": "#28ab47bc",
+      "floor_at_zero": true
+    }
+  ],
+  "timestamp_timezone": "UTC",
+  "_timestampComment": "Replacement Pi stores timezone-free UTC timestamps. Controls and chart labels remain in the viewer local time.",
+  "data_start": "2026-10-30T15:31:14Z",
+  "_commissioningComment": "First recorded replacement MaxBotix acquisition: 2026-10-30 11:31:14 EDT. Earlier staging/bench records remain stored but are excluded from this view."
+}

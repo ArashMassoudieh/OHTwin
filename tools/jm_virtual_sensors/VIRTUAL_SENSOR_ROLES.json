@@ -1,0 +1,37 @@
+{
+  "updated_utc": "2026-12-02T13:44:17.189986+00:00",
+  "roles": {
+    "Pond 1 water depth": {
+      "source": "virtual_pressure_ponding_depth",
+      "instrument": "Pressure transducer",
+      "unit": "m above soil surface",
+      "assimilated": true
+    },
+    "Cell 1 shallow moisture index": {
+      "source": "fixed A0/A2 index",
+      "assimilated": true,
+      "status": "relative index, not calibrated VWC"
+    },
+    "Cell 1 inlet flow diagnostic": {
+      "source": "HC-derived V-notch weir flow",
+      "unit": "m3/day",
+      "assimilated": true,
+      "status": "flow observation only; head diagnostic; no added runoff load"
+    },
+    "Pond 1 water depth \u2014 MaxBotix cross-check": {
+      "source": "virtual_mb_surface_ponding_depth",
+      "instrument": "MaxBotix in shallow surface-ponding stilling well",
+      "unit": "m above soil surface",
+      "assimilated": false,
+      "role": "Redundant measurement of Pond 1 water depth; pressure alone assimilated to avoid double counting"
+    }
+  },
+  "synthetic": true,
+  "real_cutover_requirements": [
+    "repair real sensors",
+    "field pressure calibration",
+    "survey soil-surface zero and MB reference distance; ensure stilling well admits surface ponding",
+    "switch to real-only bridge explicitly"
+  ],
+  "weather": "actual Open-Meteo forecasts; generated sensor responses are heuristic"
+}
