@@ -113,6 +113,9 @@ def fetch_sensor_series(api_base: str, project: str, sensor_id: str, window_days
 
 
 def build_csv(series_by_name):
+    # A header with no points reads as t_min = 0 in the twin's observation
+    # buffer, which stretched the calibration window back to 1899 (2026-12-07).
+    series_by_name = {name: s for name, s in series_by_name.items() if s}
     header_cells = []
     for name in series_by_name:
         header_cells.extend(["t", f" {name}"])
