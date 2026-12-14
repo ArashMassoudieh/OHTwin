@@ -144,6 +144,28 @@ problem), so no live data was flowing. The server's `JM_assimilation_3cell`
 instance has been stopped since 2026-11-24 21:20 UTC (not by this change);
 `JM_assimilation_test` has been running since 2026-12-09 06:20 UTC.
 
+### 2026-12-14 update: why the test twin was not calibrating
+
+No calibration completed after 2026-11-28 (the parameters in
+`calibration_test_view/parameter_history.csv` were still the cycle-2 set). Two causes:
+
+1. **Empty series in the bridge CSV.** The test bridge served a header for
+   "Pressure current diagnostic" with no points. The twin's `tMin()` takes the
+   minimum over all series and an empty series returns 0, so the window began in 1899
+   and the weather request failed (2026-12-07). Fixed in `test_sensor_bridge.py` (commit
+   `ff7acdb`, deployed to `/home/ubuntu/jm_sensor_bridge_test/`; backup
+   `sensor_bridge.py.before-20261211-emptyseries`). The 2026-12-13 cycle then used the correct
+   7-day window. The twin's own `tMin()` still has the flaw. The real bridge may need the same fix.
+2. **Nightly unattended upgrades restart the service.** `needrestart` restarted the twin at
+   06:18 UTC on 2026-12-13, killing the GA about 11 minutes in, and every restart resets the 3-day
+   poll timer (also seen 11-28, 12-04, 12-09, 12-10). `/etc/needrestart/conf.d/50-jm-twin.conf` on
+   the twin server now excludes `drywelldt-jm-3cell@JM_assimilation_test.service`. The file lives only
+   on the server; recreate it after a rebuild:
+   `$nrconf{override_rc}->{qr(^drywelldt-jm-3cell\@JM_assimilation_test\.service$)} = 0;`
+   (the `\@` matters: a bare `@` breaks needrestart's config parse). The unit now runs on old libraries
+   until restarted by hand. Other twins still restart after upgrades. The next attempt is due
+   about 2026-12-16 06:18 UTC.
+
 ## Isolation from live services
 
 Three deploy scripts — `deploy_jm_3cell.sh`, `deploy_jm_truth_3cell.sh`,
